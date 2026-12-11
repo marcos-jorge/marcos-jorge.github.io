@@ -1,43 +1,84 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Knowledge Maps</title>
 
+    <!-- Librerías -->
     <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+    <script src="https://cdn.jsdelivr.net/npm/markmap-lib"></script>
     <script src="https://cdn.jsdelivr.net/npm/markmap-view"></script>
 
     <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
         #mindmap {
             width: 100%;
-            height: 800px;
+            height: 85vh;
         }
     </style>
 </head>
+
 <body>
-	<h1>hola</h1>
+
+    <h1>Knowledge Maps</h1>
+
     <svg id="mindmap"></svg>
 
     <script type="module">
-        const { Transformer } = window.markmap;
-        const { Markmap } = window.markmap;
 
         async function loadMap(mdFile) {
 
-            const markdown = await fetch(mdFile)
-                .then(r => r.text());
+            try {
 
-            const transformer = new Transformer();
-            const { root } = transformer.transform(markdown);
+                // Comprobar las librerías
+                const { Transformer } = window.markmap;
+                const { Markmap } = window.markmap;
 
-            Markmap.create(
-                '#mindmap',
-                {},
-                root
-            );
+                // Cargar archivo Markdown
+                const response = await fetch(mdFile);
+
+                if (!response.ok) {
+                    throw new Error("No se pudo cargar: " + mdFile);
+                }
+
+                const markdown = await response.text();
+
+                // Convertir Markdown en estructura de mapa
+                const transformer = new Transformer();
+                const { root } = transformer.transform(markdown);
+
+                // Crear mapa mental
+                const svg = document.querySelector("#mindmap");
+
+                Markmap.create(svg, {
+                    autoFit: true,
+                    duration: 500,
+                    zoom: true,
+                    pan: true
+                }, root);
+
+            } catch (error) {
+                console.error("Error al cargar el mapa:", error);
+                document.body.insertAdjacentHTML(
+                    "beforeend",
+                    "<p>Error: " + error.message + "</p>"
+                );
+            }
         }
 
-        loadMap('./maps/english/verbs/verbs.md');
+        loadMap("./maps/english/verbs/verbs.md");
+
     </script>
 
 </body>
